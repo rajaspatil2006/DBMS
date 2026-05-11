@@ -1,0 +1,45 @@
+# Start the MongoDB service
+sudo systemctl start mongod
+
+# Verify the service is running
+sudo systemctl status mongod
+
+# Enter the MongoDB Shell
+mongosh
+
+// Create and switch to the database
+use SalesDB;
+
+// Insert 5 product sales documents
+db.productsales.insertMany([
+  { Product_ID: 1, Product_Name: "Laptop", Category: "Electronics", Price: 75000, Quantity_Sold: 15 },
+  { Product_ID: 2, Product_Name: "Smartphone", Category: "Electronics", Price: 25000, Quantity_Sold: 50 },
+  { Product_ID: 3, Product_Name: "Desk Chair", Category: "Furniture", Price: 8000, Quantity_Sold: 8 },
+  { Product_ID: 4, Product_Name: "Monitor", Category: "Electronics", Price: 12000, Quantity_Sold: 25 },
+  { Product_ID: 5, Product_Name: "Dining Table", Category: "Furniture", Price: 45000, Quantity_Sold: 5 }
+]);
+
+db.productsales.aggregate([
+  { $match: { Quantity_Sold: { $gt: 10 } } }
+]);
+
+db.productsales.aggregate([
+  { 
+    $group: { 
+      _id: "$Category", 
+      Total_Sold: { $sum: "$Quantity_Sold" } 
+    } 
+  }
+]);
+
+db.productsales.aggregate([
+  { $sort: { Price: -1 } }
+]);
+
+// 1 represents ascending order for the index
+db.productsales.createIndex({ Product_Name: 1 });
+
+// MongoDB will now use the index to locate this document quickly
+db.productsales.find({ Product_Name: "Laptop" });
+
+db.productsales.getIndexes();

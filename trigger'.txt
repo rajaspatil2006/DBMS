@@ -1,0 +1,63 @@
+-- 1. DATABASE AND TABLE CREATION
+CREATE DATABASE EComDB;
+USE EComDB;
+
+CREATE TABLE product (
+    product_id INT PRIMARY KEY,
+    product_name VARCHAR(255) NOT NULL,
+    stock_quantity INT,
+    price DECIMAL(10, 2)
+);
+
+CREATE TABLE product_backup (
+    product_id INT,
+    product_name VARCHAR(255),
+    stock_quantity INT,
+    price DECIMAL(10, 2),
+    deleted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE delete_log (
+    log_id INT AUTO_INCREMENT PRIMARY KEY,
+    message VARCHAR(255),
+    log_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. DATA INSERTION
+INSERT INTO product VALUES 
+(1, 'Gaming Chair', 15, 12000.00),
+(2, 'USB-C Hub', 50, 2500.00),
+(3, 'Desk Lamp', 30, 1500.00);
+
+-- 3. BEFORE DELETE TRIGGER
+-- Moves the data into the backup table before it is permanently removed
+DELIMITER //
+CREATE TRIGGER before_product_delete
+BEFORE DELETE ON product
+FOR EACH ROW
+BEGIN
+    INSERT INTO product_backup (product_id, product_name, stock_quantity, price)
+    VALUES (OLD.product_id, OLD.product_name, OLD.stock_quantity, OLD.price);
+END //
+DELIMITER ;
+
+-- 4. AFTER DELETE TRIGGER
+-- Logs a confirmation message after the deletion is successful
+DELIMITER //
+CREATE TRIGGER after_product_delete
+AFTER DELETE ON product
+FOR EACH ROW
+BEGIN
+    INSERT INTO delete_log (message)
+    VALUES (CONCAT('Product ID ', OLD.product_id, ' was successfully deleted from the main table.'));
+END //
+DELIMITER ;
+
+-- 5. EXECUTION & VERIFICATION
+-- Delete a record to fire the triggers
+DELETE FROM product WHERE product_id = 1;
+
+-- Check the results
+SELECT * FROM product;        -- Product 1 should be gone
+SELECT * FROM product_backup; -- Product 1 should appear here
+SELECT * FROM delete_log;     -- Log entry should appear here

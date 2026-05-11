@@ -1,0 +1,49 @@
+# Start the MongoDB service
+sudo systemctl start mongod
+
+# Verify the service is running
+sudo systemctl status mongod
+
+# Enter the MongoDB Shell
+mongosh
+
+// 1. Create and switch to the database
+use CompanyDB;
+
+// 2. Insert employee records
+db.employees.insertMany([
+  { emp_id: 101, name: "Kunal Ahire", department: "IT", salary: 75000 },
+  { emp_id: 102, name: "Sara Khan", department: "HR", salary: 45000 },
+  { emp_id: 103, name: "John Smith", department: "Finance", salary: 55000 },
+  { emp_id: 104, name: "Ananya Iyer", department: "HR", salary: 35000 },
+  { emp_id: 105, name: "Robert Brown", department: "IT", salary: 20000 },
+  { emp_id: 106, name: "Neha Verma", department: "Sales", salary: 28000 }
+]);
+
+// Display employees from "HR" department
+db.employees.find({ department: "HR" });
+
+// Find employees with salary between 30,000 and 60,000
+db.employees.find({ 
+  salary: { $gte: 30000, $lte: 60000 } 
+});
+
+// Increase salary by 10% for employees in "IT" department
+db.employees.updateMany(
+  { department: "IT" },
+  { $mul: { salary: 1.10 } }
+);
+
+// Remove employees with salary less than 25,000
+db.employees.deleteMany({ 
+  salary: { $lt: 25000 } 
+});
+
+// Find employees in "IT" OR "HR" department
+db.employees.find({
+  $or: [
+    { department: "IT" },
+    { department: "HR" }
+  ]
+});
+

@@ -1,0 +1,50 @@
+-- 1. DATABASE AND TABLE CREATION
+CREATE DATABASE SubQueryDB;
+USE SubQueryDB;
+
+CREATE TABLE Orders (
+    order_id INT PRIMARY KEY,
+    order_amount DECIMAL(10, 2)
+);
+
+CREATE TABLE Departments (
+    department_id INT PRIMARY KEY,
+    department_name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE Employees (
+    emp_id INT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    department_id INT,
+    FOREIGN KEY (department_id) REFERENCES Departments(department_id)
+);
+
+-- 2. DATA INSERTION
+INSERT INTO Orders (order_id, order_amount) VALUES 
+(1, 500.00), (2, 1200.00), (3, 300.00), (4, 2500.00), (5, 800.00);
+
+INSERT INTO Departments VALUES 
+(10, 'HR'), (20, 'IT'), (30, 'Finance'), (40, 'Marketing');
+
+INSERT INTO Employees VALUES 
+(101, 'Kunal Ahire', 20), 
+(102, 'Sara Khan', 10), 
+(103, 'John Smith', 30), 
+(104, 'Ananya Iyer', 10), 
+(105, 'Robert Brown', 40);
+
+-- 3. PROBLEM 1: Orders Above Average Amount
+-- This query uses a scalar subquery to calculate the average first.
+SELECT order_id, order_amount 
+FROM Orders 
+WHERE order_amount > (SELECT AVG(order_amount) FROM Orders);
+
+-- 4. PROBLEM 2: Employees Not in HR Department
+-- This query uses a subquery to find the ID of the HR department and excludes it.
+SELECT name 
+FROM Employees 
+WHERE department_id NOT IN (
+    SELECT department_id 
+    FROM Departments 
+    WHERE department_name = 'HR'
+);

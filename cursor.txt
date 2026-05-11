@@ -1,0 +1,62 @@
+-- 1. DATABASE AND TABLE CREATION
+CREATE DATABASE ShopManagementDB;
+USE ShopManagementDB;
+
+CREATE TABLE Products (
+    product_id INT PRIMARY KEY,
+    product_name VARCHAR(255) NOT NULL,
+    price DECIMAL(10, 2) NOT NULL
+);
+
+-- 2. DATA INSERTION
+INSERT INTO Products (product_id, product_name, price) VALUES 
+(1, 'Laptop', 50000.00),
+(2, 'Smartphone', 20000.00),
+(3, 'Wireless Mouse', 1500.00),
+(4, 'Mechanical Keyboard', 4500.00),
+(5, 'Monitor', 12000.00);
+
+-- 3. STORED PROCEDURE WITH CURSOR
+DELIMITER //
+
+CREATE PROCEDURE IncreaseProductPrices()
+BEGIN
+    -- Declare variables for cursor
+    DECLARE done INT DEFAULT FALSE;
+    DECLARE p_id INT;
+    DECLARE p_price DECIMAL(10, 2);
+    
+    -- Declare the cursor
+    DECLARE product_cursor CURSOR FOR SELECT product_id, price FROM Products;
+    
+    -- Declare continue handler to exit loop
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
+
+    -- Open the cursor
+    OPEN product_cursor;
+
+    read_loop: LOOP
+        FETCH product_cursor INTO p_id, p_price;
+        
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        -- Update the price by 10%
+        UPDATE Products 
+        SET price = p_price * 1.10 
+        WHERE product_id = p_id;
+        
+    END LOOP;
+
+    -- Close the cursor
+    CLOSE product_cursor;
+
+    -- Display the updated table
+    SELECT * FROM Products;
+END //
+
+DELIMITER ;
+
+-- 4. EXECUTE THE PROCEDURE
+CALL IncreaseProductPrices();

@@ -1,0 +1,56 @@
+CREATE DATABASE MovieDB;
+USE MovieDB;
+
+CREATE TABLE MOVIE (
+    movie_id INT PRIMARY KEY,
+    movie_name VARCHAR(255) NOT NULL,
+    language VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE THEATRE (
+    theatre_id INT PRIMARY KEY,
+    theatre_name VARCHAR(255) UNIQUE,
+    city VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE BOOKING (
+    booking_id INT PRIMARY KEY,
+    booking_date DATE NOT NULL,
+    seats INT CHECK (seats > 0),
+    movie_id INT,
+    theatre_id INT,
+    FOREIGN KEY (movie_id) REFERENCES MOVIE(movie_id),
+    FOREIGN KEY (theatre_id) REFERENCES THEATRE(theatre_id)
+);
+
+INSERT INTO MOVIE (movie_id, movie_name, language) VALUES
+(1, 'Inception', 'English'),
+(2, 'Parasite', 'Korean'),
+(3, 'RRR', 'Telugu'),
+(4, 'Dune', 'English'),
+(5, 'Spirited Away', 'Japanese');
+
+INSERT INTO THEATRE (theatre_id, theatre_name, city) VALUES
+(101, 'PVR Icon', 'Mumbai'),
+(102, 'AMC Empire', 'New York'),
+(103, 'IMAX Tulsiani', 'Pune'),
+(104, 'Regal Cinemas', 'Los Angeles'),
+(105, 'Cinepolis', 'Delhi');
+
+INSERT INTO BOOKING (booking_id, booking_date, seats, movie_id, theatre_id) VALUES
+(501, '2026-05-12', 2, 1, 101),
+(502, '2026-05-12', 4, 2, 102),
+(503, '2026-05-13', 1, 3, 103),
+(504, '2026-05-14', 3, 4, 104),
+(505, '2026-05-15', 5, 5, 105);
+
+ALTER TABLE BOOKING ADD ticket_price DECIMAL(10, 2);
+
+RENAME TABLE THEATRE TO THEATRE_DETAILS;
+
+TRUNCATE TABLE BOOKING;
+
+-- Note: To drop MOVIE, you must first drop the foreign key constraint or the BOOKING table 
+-- due to Referential Integrity.
+DROP TABLE BOOKING;
+DROP TABLE MOVIE;

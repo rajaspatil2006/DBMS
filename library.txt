@@ -1,0 +1,91 @@
+-- 1. DATABASE AND TABLE CREATION
+CREATE DATABASE LibraryDB;
+USE LibraryDB;
+
+CREATE TABLE Books (
+    book_id INT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    author VARCHAR(255) NOT NULL,
+    category VARCHAR(100),
+    available_copies INT DEFAULT 0
+);
+
+CREATE TABLE Members (
+    member_id INT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    membership_type VARCHAR(50)
+);
+
+CREATE TABLE Borrowed (
+    book_id INT,
+    member_id INT,
+    borrow_date DATE,
+    return_date DATE,
+    FOREIGN KEY (book_id) REFERENCES Books(book_id),
+    FOREIGN KEY (member_id) REFERENCES Members(member_id)
+);
+
+-- 2. DATA INSERTION
+INSERT INTO Books VALUES 
+(101, 'The Alchemist', 'Paulo Coelho', 'Fiction', 5),
+(102, 'Calculus Early Transcendentals', 'James Stewart', 'Math', 3),
+(103, 'A Brief History of Time', 'Stephen Hawking', 'Science', 2),
+(104, 'Introduction to Algorithms', 'Thomas Cormen', 'Science', 4),
+(105, 'Java Programming', 'James Gosling', 'Science', 1);
+
+INSERT INTO Members VALUES 
+(1, 'Alice Smith', 'Gold'),
+(2, 'Bob Johnson', 'Silver');
+
+INSERT INTO Borrowed VALUES 
+(105, 1, '2023-01-10', '2023-01-20');
+
+-- 3. DATA MANIPULATION LANGUAGE (DML)
+
+-- Task 1: Insert new book using SELECT (Set Operation)
+INSERT INTO Books (book_id, title, author, category, available_copies)
+SELECT 106, 'Advanced Math', author, category, 10 
+FROM Books 
+WHERE category = 'Math' 
+LIMIT 1;
+
+-- Task 2: Update available_copies
+UPDATE Books 
+SET available_copies = available_copies - 1 
+WHERE book_id = 101;
+
+-- Task 3: Delete books not borrowed in last 5 years
+DELETE FROM Books 
+WHERE book_id NOT IN (
+    SELECT book_id FROM Borrowed 
+    WHERE borrow_date > DATE_SUB(CURDATE(), INTERVAL 5 YEAR)
+);
+
+-- Task 4: Pattern matching
+SELECT * FROM Books 
+WHERE author LIKE 'J%';
+
+-- Task 5: UNION and Exclusion
+(SELECT title FROM Books WHERE category = 'Science'
+ UNION
+ SELECT title FROM Books WHERE category = 'Math')
+EXCEPT
+(SELECT b.title FROM Books b 
+ JOIN Borrowed br ON b.book_id = br.book_id);
+
+-- 4. DATA CONTROL LANGUAGE (DCL)
+CREATE ROLE 'librarian';
+GRANT INSERT, UPDATE, DELETE ON Books TO 'librarian';
+REVOKE DELETE ON Books FROM 'librarian';
+
+-- 5. TRANSACTION CONTROL LANGUAGE (TCL)
+START TRANSACTION;
+
+UPDATE Books SET available_copies = available_copies - 1 WHERE book_id = 102;
+SAVEPOINT availability_updated;
+
+-- Simulating a second book borrow
+UPDATE Books SET available_copies = available_copies - 1 WHERE book_id = 103;
+
+-- If an error occurred here, we would use: ROLLBACK TO SAVEPOINT availability_updated;
+COMMIT;
